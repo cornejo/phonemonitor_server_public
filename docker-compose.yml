@@ -1,0 +1,24 @@
+name: phonemonitor
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - ./data:/data/db
+    environment:
+      - MONGO_INITDB_DATABASE=phonemon
+
+  app:
+    build: .
+    container_name: phonemonitor-app
+    restart: unless-stopped
+    ports:
+      - "7000:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - MONGO_URI=mongodb://mongo:27017/phonemon
+      # Generate a strong secret: python3 -c "import secrets; print(secrets.token_hex(32))"
+      - JWT_SECRET=${JWT_SECRET:-change-me-in-production}
+    depends_on:
+      - mongo
